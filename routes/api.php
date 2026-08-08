@@ -22,6 +22,7 @@ Route::post('/login', [AuthController::class, 'login']);
 use App\Http\Controllers\Api\BukuController;
 use App\Http\Controllers\Api\KategoriController;
 use App\Http\Controllers\Api\TransaksiController;
+use App\Http\Controllers\Api\UserController;
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
@@ -41,6 +42,13 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/buku/{buku}', [BukuController::class, 'update']);
         Route::patch('/buku/{buku}', [BukuController::class, 'update']);
         Route::delete('/buku/{buku}', [BukuController::class, 'destroy']);
+
+        // Manajemen Anggota - Admin Only
+        Route::get('/anggota', [UserController::class, 'index']);
+        Route::get('/anggota/{id}', [UserController::class, 'show']);
+        Route::put('/anggota/{id}', [UserController::class, 'update']);
+        Route::patch('/anggota/{id}', [UserController::class, 'update']);
+        Route::delete('/anggota/{id}', [UserController::class, 'destroy']);
     });
 
     // Transaksi Peminjaman, Pengembalian, & Riwayat
