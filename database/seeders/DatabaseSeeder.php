@@ -36,12 +36,14 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // 2. Seed Kategori
+        // 2. Seed 5 Kategori
         $kategoriProg = Kategori::firstOrCreate(['nama_kategori' => 'Pemrograman']);
-        $kategoriFiksi = Kategori::firstOrCreate(['nama_kategori' => 'Fiksi']);
+        $kategoriFiksi = Kategori::firstOrCreate(['nama_kategori' => 'Fiksi & Sastra']);
         $kategoriSains = Kategori::firstOrCreate(['nama_kategori' => 'Sains & Teknologi']);
+        $kategoriBisnis = Kategori::firstOrCreate(['nama_kategori' => 'Bisnis & Manajemen']);
+        $kategoriSejarah = Kategori::firstOrCreate(['nama_kategori' => 'Sejarah & Kebudayaan']);
 
-        // 3. Seed Buku
+        // 3. Seed 5 Buku
         Buku::firstOrCreate(
             ['buku_id' => 'BK-001'],
             [
@@ -77,6 +79,29 @@ class DatabaseSeeder extends Seeder
                 'tahun_terbit' => 2022,
             ]
         );
+
+        Buku::firstOrCreate(
+            ['buku_id' => 'BK-004'],
+            [
+                'judul' => 'Strategi Bisnis & Digital Marketing',
+                'penulis' => 'Philip Kotler',
+                'penerbit' => 'Gramedia Utama',
+                'kategori_id' => $kategoriBisnis->id,
+                'stok' => 6,
+                'tahun_terbit' => 2024,
+            ]
+        );
+
+        Buku::firstOrCreate(
+            ['buku_id' => 'BK-005'],
+            [
+                'judul' => 'Sejarah Nusantara & Peradaban Dunia',
+                'penulis' => 'Prof. Slamet Muljana',
+                'penerbit' => 'Balai Pustaka',
+                'kategori_id' => $kategoriSejarah->id,
+                'stok' => 2,
+                'tahun_terbit' => 2021,
+            ]
+        );
     }
 }
-

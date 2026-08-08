@@ -746,6 +746,9 @@
                     <input type="password" id="login-password" class="form-control" required placeholder="password123">
                 </div>
                 <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Masuk</button>
+                <div style="margin-top: 1rem; text-align: center; font-size: 0.85rem; color: var(--text-muted);">
+                    Belum punya akun? <a href="#" style="color: var(--accent); font-weight: 600; text-decoration: none;" onclick="closeModal('modal-login'); openModal('modal-register'); return false;">Daftar di sini</a>
+                </div>
             </form>
         </div>
     </div>
@@ -783,6 +786,9 @@
                     </select>
                 </div>
                 <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Daftar Akun</button>
+                <div style="margin-top: 1rem; text-align: center; font-size: 0.85rem; color: var(--text-muted);">
+                    Sudah punya akun? <a href="#" style="color: var(--accent); font-weight: 600; text-decoration: none;" onclick="closeModal('modal-register'); openModal('modal-login'); return false;">Masuk di sini</a>
+                </div>
             </form>
         </div>
     </div>
@@ -810,15 +816,13 @@
                 <div class="form-group">
                     <label class="form-label">Penerbit</label>
                     <input type="text" id="buku-penerbit" class="form-control" required placeholder="Informatika Press">
+                </div>
                 <div class="form-group">
-    <label for="buku-kategori-id" class="form-label">Kategori</label>
-    <select id="buku-kategori-id"
-            name="kategori_id"
-            class="form-control"
-            required>
-        <option value="">-- Pilih Kategori --</option>
-    </select>
-</div>
+                    <label for="buku-kategori-id" class="form-label">Kategori</label>
+                    <select id="buku-kategori-id" name="kategori_id" class="form-control" required>
+                        <option value="">-- Pilih Kategori --</option>
+                    </select>
+                </div>
                 <div class="form-row" style="display: flex; gap: 1rem;">
                     <div class="form-group" style="flex: 1;">
                         <label class="form-label">Stok</label>
@@ -883,7 +887,12 @@
         }
 
         // Modal Handlers
-        function openModal(id) { document.getElementById(id).classList.add('active'); }
+        function openModal(id) { 
+            if (id === 'modal-tambah-buku') {
+                loadKategoriOptions();
+            }
+            document.getElementById(id).classList.add('active'); 
+        }
         function closeModal(id) { document.getElementById(id).classList.remove('active'); }
 
         // Auth Logic
@@ -917,6 +926,8 @@
             document.getElementById('user-role-display').innerText = currentUser.role;
             document.getElementById('user-role-display').className = `role-pill role-${currentUser.role}`;
             document.getElementById('avatar-initial').innerText = currentUser.nama.charAt(0).toUpperCase();
+
+            loadKategoriOptions();
 
             // Admin only features
             if (currentUser.role === 'Admin') {
@@ -985,7 +996,12 @@
                     renderAuthState();
                     showToast(`Selamat datang kembali, ${currentUser.nama}!`);
                 } else {
-                    showToast(data.message || 'Login gagal', 'error');
+                    let msg = data.message || 'Login gagal';
+                    if (data.errors) {
+                        const errKeys = Object.keys(data.errors);
+                        if (errKeys.length > 0) msg = data.errors[errKeys[0]][0];
+                    }
+                    showToast(msg, 'error');
                 }
             } catch (err) {
                 showToast('Terjadi kesalahan jaringan', 'error');
@@ -1017,7 +1033,12 @@
                     renderAuthState();
                     showToast('Registrasi berhasil!');
                 } else {
-                    showToast(data.message || 'Registrasi gagal', 'error');
+                    let msg = data.message || 'Registrasi gagal';
+                    if (data.errors) {
+                        const errKeys = Object.keys(data.errors);
+                        if (errKeys.length > 0) msg = data.errors[errKeys[0]][0];
+                    }
+                    showToast(msg, 'error');
                 }
             } catch (err) {
                 showToast('Gagal mendaftar akun', 'error');
@@ -1075,19 +1096,29 @@
                 if (res.ok) {
                     const json = await res.json();
                     allCategories = json.data || [];
-                    document.getElementById('stat-total-kategori').innerText = allCategories.length;
-
-                    // Populate filters & dropdowns
-                    const filter = document.getElementById('filter-kategori');
-                    const formSelect = document.getElementById('buku-kategori-id');
-                    filter.innerHTML = '<option value="">Semua Kategori</option>';
-                    formSelect.innerHTML = '<option value="">-- Pilih Kategori --</option>';
-
-                    allCategories.forEach(cat => {
-                        filter.innerHTML += `<option value="${cat.id}">${cat.nama_kategori}</option>`;
-                        formSelect.innerHTML += `<option value="${cat.id}">${cat.nama_kategori}</option>`;
+                } else {
+                    // Fallback: Kumpulkan kategori unik dari daftar buku yang ada
+                    const catMap = new Map();
+                    allBooks.forEach(b => {
+                        if (b.kategori && b.kategori.id) {
+                            catMap.set(b.kategori.id, b.kategori);
+                        }
                     });
+                    allCategories = Array.from(catMap.values());
                 }
+
+                document.getElementById('stat-total-kategori').innerText = allCategories.length;
+
+                // Populate filters & dropdowns
+                const filter = document.getElementById('filter-kategori');
+                const formSelect = document.getElementById('buku-kategori-id');
+                filter.innerHTML = '<option value="">Semua Kategori</option>';
+                formSelect.innerHTML = '<option value="">-- Pilih Kategori --</option>';
+
+                allCategories.forEach(cat => {
+                    filter.innerHTML += `<option value="${cat.id}">${cat.nama_kategori}</option>`;
+                    formSelect.innerHTML += `<option value="${cat.id}">${cat.nama_kategori}</option>`;
+                });
             } catch (e) {}
         }
 
